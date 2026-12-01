@@ -14,5 +14,5 @@ Appliance({
 
 double calculateKWH(int days)
  => (watts * hoursPerDay * quantity/1000) *days;
-
+  
 }

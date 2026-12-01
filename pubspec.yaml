@@ -37,6 +37,8 @@ dependencies:
 
   # Local file system access for JSON persistence of household inventory.
   path_provider: ^2.1.3
+  provider: ^6.1.5+1
+  shared_preferences: ^2.3.0
 
 dev_dependencies:
   flutter_test:
@@ -94,6 +96,6 @@ flutter:
 
 flutter_launcher_icons:
   android: "launcher_icon"
-  ios: true
-  image_path: "assets/voltcheck-symbol.png"
+  ios: false
+  image_path: "lib/assets/voltcheck-symbol.png"  # NO EXTRA QUOTES!
   min_sdk_android: 21
