@@ -1,0 +1,6 @@
+0 electric_fan
+1 clip_fan
+2 phone_charger
+3 refrigerator
+4 rice_cooker
+5 television

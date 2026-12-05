@@ -11,21 +11,30 @@ class CalculationScreen extends StatefulWidget {
 
 class _CalculationScreenState extends State<CalculationScreen> {
   List<Appliance> myAppliances = [];
-  final TextEditingController rateController = TextEditingController(text: "12.0");
+  final TextEditingController rateController =
+      TextEditingController(text: "12.0");
   DateTime? startDate;
   DateTime? endDate;
   int calculatedDays = 30;
   String screenTitle = "MY ESTIMATION";
 
-  void _deleteAppliance(int index) {
-  setState(() {
-    myAppliances.removeAt(index); // Burahin yung appliance sa pwesto na yan
-  });
-}
+  @override
+  void dispose() {
+    rateController.dispose();
+    super.dispose();
+  }
 
-  // Function to edit the top title
+  // ====== DELETE APPLIANCE ======
+  void _deleteAppliance(int index) {
+    setState(() {
+      myAppliances.removeAt(index);
+    });
+  }
+
+  // ====== EDIT TITLE ======
   void _editTitle() {
-    TextEditingController titleController = TextEditingController(text: screenTitle);
+    TextEditingController titleController =
+        TextEditingController(text: screenTitle);
     showDialog(
       context: context,
       builder: (context) {
@@ -33,7 +42,8 @@ class _CalculationScreenState extends State<CalculationScreen> {
           title: const Text("Rename Calculation"),
           content: TextField(
             controller: titleController,
-            decoration: const InputDecoration(hintText: "Enter name (e.g. Kitchen)"),
+            decoration:
+                const InputDecoration(hintText: "Enter name (e.g. Kitchen)"),
           ),
           actions: [
             TextButton(
@@ -55,7 +65,7 @@ class _CalculationScreenState extends State<CalculationScreen> {
     );
   }
 
-  // Function to pick date range
+  // ====== PICK DATE RANGE ======
   Future<void> _pickDateRange() async {
     final pickedRange = await showDateRangePicker(
       context: context,
@@ -76,12 +86,12 @@ class _CalculationScreenState extends State<CalculationScreen> {
     }
   }
 
-  // Function to show dialog with Slider for hours
+  // ====== ADD APPLIANCE DIALOG ======
   void _showAddApplianceDialog() {
     final formKey = GlobalKey<FormState>();
     String name = "";
     double watts = 0;
-    double hours = 4; // default hours
+    double hours = 4;
     int qty = 1;
 
     showDialog(
@@ -98,7 +108,8 @@ class _CalculationScreenState extends State<CalculationScreen> {
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       TextFormField(
-                        decoration: const InputDecoration(hintText: "Appliance Name (e.g. Fan)"),
+                        decoration: const InputDecoration(
+                            hintText: "Appliance Name (e.g. Fan)"),
                         onChanged: (value) => name = value,
                         validator: (value) {
                           if (value == null || value.trim().isEmpty) {
@@ -108,9 +119,11 @@ class _CalculationScreenState extends State<CalculationScreen> {
                         },
                       ),
                       TextFormField(
-                        decoration: const InputDecoration(hintText: "Watts (e.g. 60)"),
+                        decoration:
+                            const InputDecoration(hintText: "Watts (e.g. 60)"),
                         keyboardType: TextInputType.number,
-                        onChanged: (value) => watts = double.tryParse(value) ?? 0,
+                        onChanged: (value) =>
+                            watts = double.tryParse(value) ?? 0,
                         validator: (value) {
                           final parsed = double.tryParse(value ?? "");
                           if (parsed == null || parsed <= 0) {
@@ -142,28 +155,32 @@ class _CalculationScreenState extends State<CalculationScreen> {
                       Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
-                          const Text("Quantity:", style: TextStyle(fontSize: 16)),
+                          const Text("Quantity:",
+                              style: TextStyle(fontSize: 16)),
                           Row(
                             children: [
                               IconButton(
                                 onPressed: () {
                                   setStateInDialog(() {
-                                    if (qty > 1) qty--; // Huwag hayaang bumaba ng 1
+                                    if (qty > 1) qty--;
                                   });
                                 },
-                                icon: const Icon(Icons.remove_circle_outline, color: Colors.green),
+                                icon: const Icon(Icons.remove_circle_outline,
+                                    color: Colors.green),
                               ),
                               Text(
                                 "$qty",
-                                style: const TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                                style: const TextStyle(
+                                    fontSize: 18, fontWeight: FontWeight.bold),
                               ),
                               IconButton(
                                 onPressed: () {
                                   setStateInDialog(() {
-                                    qty++; // Dagdagan ang quantity
+                                    qty++;
                                   });
                                 },
-                                icon: const Icon(Icons.add_circle_outline, color: Colors.green),
+                                icon: const Icon(Icons.add_circle_outline,
+                                    color: Colors.green),
                               ),
                             ],
                           ),
@@ -202,7 +219,7 @@ class _CalculationScreenState extends State<CalculationScreen> {
     );
   }
 
-  // Summary Result Dialog
+  // ====== SUMMARY POP UP ======
   void _showSummaryResult(double rate, int days) {
     double grandTotalkWh = 0;
     for (var app in myAppliances) {
@@ -212,63 +229,131 @@ class _CalculationScreenState extends State<CalculationScreen> {
 
     showDialog(
       context: context,
-      builder: (context) {
-        return AlertDialog(
-          title: const Text("Calculation Summary"),
-          scrollable: true,
-          content: SizedBox(
-            width: double.maxFinite,
+      builder: (dialogContext) {
+        return Dialog(
+          insetPadding:
+              const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+          clipBehavior: Clip.antiAlias,
+          backgroundColor: const Color(0xFFF4F7F5),
+          child: ConstrainedBox(
+            // Hindi lalampas sa 80% ng screen height
+            constraints: BoxConstraints(
+              maxHeight: MediaQuery.of(dialogContext).size.height * 0.8,
+            ),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text("Period: $days Days"),
-                Text("Rate: ₱${rate.toStringAsFixed(2)}/kWh"),
-                const Divider(),
-                
-                Flexible(
-                  
-                
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    itemCount: myAppliances.length,
-                    itemBuilder: (context, i) {
-                      final app = myAppliances[i];
-                      double kwh = app.calculateKWH(days);
-                      return Text("${app.name} (${app.hoursPerDay.round()}h/day): "
-                      "${kwh.toStringAsFixed(2)}kWh "
-                       "(₱${(kwh * rate).toStringAsFixed(2)})");
-                    },
+                // ---------- HEADER (fixed) ----------
+                Container(
+                  width: double.infinity,
+                  color: Colors.green,
+                  padding:
+                      const EdgeInsets.symmetric(horizontal: 20, vertical: 16),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Text(
+                        "Calculation Summary",
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontSize: 20,
+                          fontWeight: FontWeight.w500,
+                        ),
+                      ),
+                      const SizedBox(height: 2),
+                      Text(
+                        "$days Days  •  ₱${rate.toStringAsFixed(2)}/kWh",
+                        style: const TextStyle(
+                            color: Colors.white70, fontSize: 13),
+                      ),
+                    ],
                   ),
                 ),
-                const Divider(),
-                Text("Total kWh: ${grandTotalkWh.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold)),
-                Text("Total Bill: ₱${grandTotalBill.toStringAsFixed(2)}", style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20, color: Colors.green)),
-                const SizedBox(height: 10),
-                Wrap(
-                  alignment: WrapAlignment.spaceBetween,
-                  children: [
-                    TextButton(
-                      onPressed: () => Navigator.pop(context),
-                      child: const Text("CANCEL"),
+
+                // ---------- SCROLLABLE CONTENT ----------
+                Flexible(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(12),
+                    child: Container(
+                      padding: const EdgeInsets.all(14),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        borderRadius: BorderRadius.circular(14),
+                        border: Border.all(color: Colors.grey.shade300),
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          for (var app in myAppliances) ...[
+                            _billRow(
+                              app.name,
+                              "₱${(app.calculateKWH(days) * rate).toStringAsFixed(2)}",
+                            ),
+                            _formulaText(
+                              "${app.watts.toStringAsFixed(0)}W × ${app.hoursPerDay.round()}h/day"
+                              " × ${app.quantity} pc × $days days ÷ 1000"
+                              " = ${app.calculateKWH(days).toStringAsFixed(2)} kWh",
+                            ),
+                            const SizedBox(height: 14),
+                          ],
+
+                          const Divider(),
+                          const SizedBox(height: 8),
+
+                          _billRow(
+                              "Total kWh", grandTotalkWh.toStringAsFixed(2)),
+                          const SizedBox(height: 14),
+
+                          _billRow(
+                            "Total Bill",
+                            "₱${grandTotalBill.toStringAsFixed(2)}",
+                            big: true,
+                          ),
+                          _formulaText(
+                            "${myAppliances.map((a) => "${a.name} ${(a.calculateKWH(days) * rate).toStringAsFixed(2)}").join(" + ")}"
+                            " = ${grandTotalBill.toStringAsFixed(2)}",
+                          ),
+                        ],
+                      ),
                     ),
-                    ElevatedButton(
-                      onPressed: () {
-                        final history = CalculationHistory(
-                          title: screenTitle,
-                          dateRangeText: startDate == null || endDate == null
-                              ? "$days Days"
-                              : "${startDate!.day}/${startDate!.month} - ${endDate!.day}/${endDate!.month}",
-                          applianceCount: myAppliances.length,
-                          totalKWh: grandTotalkWh,
-                          totalBill: grandTotalBill,
-                          createdAt: DateTime.now(),
-                        );
-                        Navigator.pop(context); // Close summary
-                        Navigator.pop(context, history); // Return to home
-                      },
-                      child: const Text("SAVE TO HISTORY"),
-                    ),
-                  ],
+                  ),
+                ),
+
+                // ---------- BUTTONS (fixed, same style) ----------
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      _summaryButton(
+                        label: "SAVE TO HISTORY",
+                        onPressed: () {
+                         final history = CalculationHistory(
+  title: screenTitle,
+  dateRangeText: startDate == null || endDate == null
+      ? "$days Days"
+      : "${startDate!.day}/${startDate!.month} - ${endDate!.day}/${endDate!.month}",
+  applianceCount: myAppliances.length,
+  totalKWh: grandTotalkWh,
+  totalBill: grandTotalBill,
+  createdAt: DateTime.now(),
+  appliances: List.of(myAppliances),
+  rate: rate,
+  days: days,
+);
+                          Navigator.pop(dialogContext); // isara ang pop up
+                          Navigator.pop(context, history); // balik sa home
+                        },
+                      ),
+                      const SizedBox(height: 8),
+                      _summaryButton(
+                        label: "CANCEL",
+                        onPressed: () => Navigator.pop(dialogContext),
+                      ),
+                    ],
+                  ),
                 ),
               ],
             ),
@@ -278,6 +363,75 @@ class _CalculationScreenState extends State<CalculationScreen> {
     );
   }
 
+  // ====== HELPERS FOR SUMMARY POP UP ======
+
+  // "Label : Value" row
+  Widget _billRow(String label, String value, {bool big = false}) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          child: Text(
+            label,
+            style: TextStyle(
+              fontSize: big ? 20 : 17,
+              fontWeight: FontWeight.w600,
+              color: const Color(0xFF1B2A1F),
+            ),
+          ),
+        ),
+        const Padding(
+          padding: EdgeInsets.symmetric(horizontal: 10),
+          child: Text(":",
+              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold)),
+        ),
+        Text(
+          value,
+          style: TextStyle(
+            fontSize: big ? 24 : 17,
+            fontWeight: FontWeight.bold,
+            color: big ? Colors.green.shade700 : const Color(0xFF1B2A1F),
+          ),
+        ),
+      ],
+    );
+  }
+
+  // Green explanation text under each row
+  Widget _formulaText(String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6),
+      child: Text(
+        text,
+        style:
+            TextStyle(fontSize: 14, color: Colors.green.shade700, height: 1.4),
+      ),
+    );
+  }
+
+  // Same button for everything: full width, rounded, green
+  Widget _summaryButton(
+      {required String label, required VoidCallback onPressed}) {
+    return SizedBox(
+      width: double.infinity,
+      height: 52,
+      child: ElevatedButton(
+        style: ElevatedButton.styleFrom(
+          backgroundColor: Colors.green,
+          foregroundColor: Colors.white,
+          shape:
+              RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
+        ),
+        onPressed: onPressed,
+        child: Text(
+          label,
+          style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+        ),
+      ),
+    );
+  }
+
+  // ====== MAIN SCREEN ======
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -331,24 +485,25 @@ class _CalculationScreenState extends State<CalculationScreen> {
               ],
             ),
           ),
+
           // List of appliances added
           Expanded(
             child: myAppliances.isEmpty
-                ? const Center(child: Text("Your list is empty. Add an appliance!"))
+                ? const Center(
+                    child: Text("Your list is empty. Add an appliance!"))
                 : ListView.builder(
                     itemCount: myAppliances.length,
                     itemBuilder: (context, index) {
                       final app = myAppliances[index];
                       return ListTile(
                         title: Text(app.name),
-                        subtitle: Text("${app.watts}W | ${app.hoursPerDay.round()} hrs/day"),
-                        
-                          trailing: IconButton(
-                            icon: const Icon(Icons.delete_outline, color: Colors.red),
-                            onPressed: () {
-                              _deleteAppliance(index); // Burahin agad pag clinick
-                            },
-                          ),
+                        subtitle: Text(
+                            "${app.watts}W | ${app.hoursPerDay.round()} hrs/day | x${app.quantity}"),
+                        trailing: IconButton(
+                          icon: const Icon(Icons.delete_outline,
+                              color: Colors.red),
+                          onPressed: () => _deleteAppliance(index),
+                        ),
                       );
                     },
                   ),
@@ -380,9 +535,6 @@ class _CalculationScreenState extends State<CalculationScreen> {
           ),
         ),
       ),
-
-      
-
     );
   }
 }
