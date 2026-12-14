@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:voltcheck/screens/home_screen.dart';
-void main() {
-  WidgetsFlutterBinding.ensureInitialized(); // Wake up Flutter engine before doing anything else
+import 'package:voltcheck/services/app_settings.dart';
+
+void main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await AppSettings.instance.load();
   runApp(const VoltCheckApp());
 }
 
@@ -10,18 +13,37 @@ class VoltCheckApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'VoltCheck',
-      
+    final settings = AppSettings.instance;
 
-      theme: ThemeData(
-        
-        colorScheme: ColorScheme.fromSeed(seedColor: const Color.fromARGB(255, 119, 154, 110)
-        ),
-        useMaterial3: true,
-      ),
-      home: const HomeScreen(),
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        return MaterialApp(
+          debugShowCheckedModeBanner: false,
+          title: 'VoltCheck',
+          themeMode: settings.themeMode,
+          theme: ThemeData(
+            useMaterial3: true,
+            colorSchemeSeed: const Color(0xFF2ECC71),
+            brightness: Brightness.light,
+          ),
+          darkTheme: ThemeData(
+            useMaterial3: true,
+            colorSchemeSeed: const Color(0xFF2ECC71),
+            brightness: Brightness.dark,
+          ),
+          builder: (context, child) {
+            final mediaQuery = MediaQuery.of(context);
+            return MediaQuery(
+              data: mediaQuery.copyWith(
+                textScaler: TextScaler.linear(settings.textScaleFactor),
+              ),
+              child: child!,
+            );
+          },
+          home: const HomeScreen(),
+        );
+      },
     );
   }
 }

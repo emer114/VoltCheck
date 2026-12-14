@@ -1,17 +1,8 @@
-0 clip_fan
-1 electric_fan
-2 phone_charger
-3 refrigerator
-4 rice_cooker
-5 tv
-6 Background
-7 air_conditioner
-8 air_fryer
-9 ceiling_fan
-10 microwave_oven
-11 computer
-12 mobile_phone
-13 router
-14 washing_machine
-15 electric_kettle
-16 laptop
+electric_fan
+rice_cooker
+refrigerator
+washing_machine
+television
+flat_iron
+electric_kettle
+air_conditioner
